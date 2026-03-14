@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HoloCourt — Galactic Judicial Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --cyan:#00ffee;
+  --blue:#00d4ff;
+  --gold:#c9a227;
+  --bg:#03080f;
+  --panel:rgba(0,20,40,0.85);
+  --glow:rgba(0,212,255,0.4);
+  --txt:#c8e8f8;
+  --dim:#5a8fa8;
+  --scan:rgba(0,212,255,0.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:16px;min-height:100vh;overflow-x:hidden;cursor:crosshair}
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+#starfield canvas{width:100%;height:100%;display:block}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scan) 2px,var(--scan) 4px);pointer-events:none;z-index:1;animation:scanPulse 8s ease-in-out infinite}
+@keyframes scanPulse{0%,100%{opacity:.3}50%{opacity:.5}}
+.scan-sweep{position:fixed;top:-10px;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);z-index:2;animation:sweep 6s linear infinite;opacity:.4;pointer-events:none}
+@keyframes sweep{0%{top:-10px}100%{top:100vh}}
+.page-wrap{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:80px;background:linear-gradient(180deg,rgba(0,8,20,.98),rgba(0,15,35,.9));border-bottom:1px solid var(--glow);box-shadow:0 0 30px rgba(0,212,255,.12),inset 0 -1px 0 rgba(0,212,255,.2);position:sticky;top:0;z-index:100}
+.header-logo{display:flex;align-items:center;gap:16px}
+.header-logo img{height:52px;width:auto;border:none;outline:none;filter:drop-shadow(0 0 8px rgba(0,212,255,.7))}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-title{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;letter-spacing:.25em;color:var(--cyan);text-shadow:0 0 20px rgba(0,255,238,.8),0 0 40px rgba(0,212,255,.4)}
+.logo-sub{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.35em;color:var(--dim);margin-top:3px;text-transform:uppercase}
+nav{display:flex;align-items:center;gap:4px}
+.nav-btn{position:relative;background:transparent;border:none;color:var(--dim);font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;cursor:pointer;transition:all .25s ease;white-space:nowrap;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.nav-btn::before{content:'';position:absolute;inset:0;background:transparent;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:background .25s ease}
+.nav-btn::after{content:'';position:absolute;bottom:0;left:10%;width:80%;height:1px;background:var(--cyan);transform:scaleX(0);transition:transform .25s ease;box-shadow:0 0 8px var(--cyan)}
+.nav-btn:hover,.nav-btn.active{color:var(--cyan);text-shadow:0 0 12px rgba(0,255,238,.9)}
+.nav-btn:hover::before{background:linear-gradient(180deg,rgba(0,212,255,.12),rgba(0,212,255,.05))}
+.nav-btn:hover::after{transform:scaleX(1)}
+.nav-divider{width:1px;height:20px;background:linear-gradient(180deg,transparent,var(--glow),transparent)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:60px 40px 40px;gap:48px}
+.hero{text-align:center;max-width:860px;animation:fadeDown 1s ease both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.hero-badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;border:1px solid rgba(201,162,39,.4);padding:4px 16px;margin-bottom:20px;background:rgba(201,162,39,.06);animation:pulseBadge 3s ease infinite}
+@keyframes pulseBadge{0%,100%{box-shadow:0 0 0 rgba(201,162,39,0)}50%{box-shadow:0 0 16px rgba(201,162,39,.3)}}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(32px,5vw,58px);font-weight:900;line-height:1.1;letter-spacing:.06em;color:#fff;text-shadow:0 0 40px rgba(0,212,255,.5),0 0 80px rgba(0,212,255,.2);margin-bottom:12px}
+.hero-title span{color:var(--cyan);text-shadow:0 0 30px rgba(0,255,238,1),0 0 60px rgba(0,212,255,.6)}
+.hero-sub{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:300;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:28px}
+.hero-line{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:28px}
+.hero-line-bar{height:1px;width:80px;background:linear-gradient(90deg,transparent,var(--cyan))}
+.hero-line-bar:last-child{background:linear-gradient(90deg,var(--cyan),transparent)}
+.hero-line-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan);animation:dotPulse 2s ease infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+.ticker-wrap{width:100%;max-width:900px;border:1px solid rgba(0,212,255,.2);background:rgba(0,10,25,.8);overflow:hidden;display:flex;align-items:center;height:36px;animation:fadeDown 1s .2s ease both;opacity:0}
+.ticker-label{flex-shrink:0;padding:0 14px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--gold);border-right:1px solid rgba(0,212,255,.2);height:100%;display:flex;align-items:center;background:rgba(201,162,39,.08);text-transform:uppercase}
+.ticker-track{flex:1;overflow:hidden}
+.ticker-inner{display:flex;gap:60px;white-space:nowrap;animation:ticker 30s linear infinite;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:.08em}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:1100px;animation:fadeUp 1s .4s ease both;opacity:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--panel);border:1px solid rgba(0,212,255,.15);padding:28px 24px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .3s,transform .3s,box-shadow .3s;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform:scaleX(0);transition:transform .4s ease}
+.card:hover{border-color:rgba(0,212,255,.45);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,212,255,.12),0 0 0 1px rgba(0,212,255,.15)}
+.card:hover::before{transform:scaleX(1)}
+.card-corner{position:absolute;top:0;right:0;width:16px;height:16px;border-left:1px solid rgba(0,212,255,.3);border-bottom:1px solid rgba(0,212,255,.3)}
+.card-corner-bl{position:absolute;bottom:0;left:0;width:16px;height:16px;border-right:1px solid rgba(0,212,255,.2);border-top:1px solid rgba(0,212,255,.2)}
+.card-icon{font-size:28px;margin-bottom:14px;display:block;filter:drop-shadow(0 0 8px rgba(0,212,255,.6))}
+.card-number{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.3em;color:rgba(0,212,255,.4);text-transform:uppercase;margin-bottom:6px}
+.card-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;color:#fff;margin-bottom:10px;text-transform:uppercase}
+.card-text{font-family:'Rajdhani',sans-serif;font-size:13px;line-height:1.6;color:var(--dim);font-weight:300}
+.card-stat{margin-top:16px;padding-top:12px;border-top:1px solid rgba(0,212,255,.1);display:flex;align-items:center;justify-content:space-between}
+.card-stat-val{font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--cyan);text-shadow:0 0 12px rgba(0,255,238,.6)}
+.card-stat-label{font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase}
+.data-strip{width:100%;max-width:1100px;display:flex;gap:1px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.12);overflow:hidden;animation:fadeUp 1s .8s ease both;opacity:0}
+.data-cell{flex:1;padding:14px 20px;background:rgba(0,10,25,.7);border-right:1px solid rgba(0,212,255,.1);text-align:center}
+.data-cell:last-child{border-right:none}
+.data-cell-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.data-cell-val{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--gold);text-shadow:0 0 10px rgba(201,162,39,.5)}
+footer{border-top:1px solid rgba(0,212,255,.12);background:linear-gradient(0deg,rgba(0,4,12,.99),rgba(0,10,25,.9));padding:24px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-left{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(90,143,168,.5);text-transform:uppercase}
+.footer-links{display:flex;align-items:center;gap:6px}
+.footer-btn{background:transparent;border:1px solid rgba(0,212,255,.2);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:7px 14px;cursor:pointer;transition:all .2s ease}
+.footer-btn:hover{border-color:rgba(0,212,255,.5);color:var(--cyan);background:rgba(0,212,255,.07);box-shadow:0 0 12px rgba(0,212,255,.1)}
+.footer-sep{width:1px;height:14px;background:rgba(0,212,255,.15)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,4,12,.88);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:linear-gradient(135deg,rgba(0,15,35,.98),rgba(0,8,20,.99));border:1px solid rgba(0,212,255,.3);box-shadow:0 0 60px rgba(0,212,255,.15),inset 0 1px 0 rgba(0,212,255,.15);width:90%;max-width:640px;max-height:80vh;overflow-y:auto;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(-16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:24px 28px 18px;border-bottom:1px solid rgba(0,212,255,.15);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--cyan);text-shadow:0 0 12px rgba(0,255,238,.5);text-transform:uppercase}
+.modal-close{background:none;border:1px solid rgba(0,212,255,.25);color:var(--dim);width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,212,255,.2)}
+.modal-body{padding:24px 28px 28px;font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.8;color:var(--dim);font-weight:400}
+.modal-body h3{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin:20px 0 8px}
+.modal-body h3:first-child{margin-top:0}
+.modal-body p{margin-bottom:12px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,.3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,212,255,.5)}
+@media(max-width:1024px){
+  header{padding:0 24px;height:70px}
+  .logo-title{font-size:18px}
+  .nav-btn{font-size:8.5px;padding:10px 10px}
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  main{padding:36px 24px 28px;gap:28px}
+  .data-cell{flex:1 1 30%}
+}
+@media(max-width:768px){
+  header{flex-direction:column;height:auto;padding:14px 20px;gap:12px;position:relative}
+  .header-logo{width:100%;justify-content:center}
+  nav{width:100%;flex-wrap:wrap;justify-content:center;gap:2px}
+  .nav-divider{display:none}
+  .nav-btn{font-size:8px;padding:8px 10px}
+  .hero-badge{font-size:8px;letter-spacing:.25em}
+  .hero-sub{font-size:12px;letter-spacing:.12em}
+  .cards-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  main{padding:28px 16px 24px;gap:22px}
+  .ticker-wrap{max-width:100%}
+  .data-cell{flex:1 1 45%}
+  footer{flex-direction:column;align-items:flex-start;padding:20px 24px;gap:12px}
+  .footer-links{flex-wrap:wrap;gap:8px}
+  .footer-sep{display:none}
+}
+@media(max-width:480px){
+  header{padding:12px 14px;gap:10px}
+  .header-logo img{height:40px}
+  .logo-title{font-size:15px;letter-spacing:.15em}
+  .logo-sub{font-size:7px;letter-spacing:.2em}
+  .nav-btn{font-size:7.5px;padding:7px 8px;letter-spacing:.06em}
+  main{padding:20px 12px 20px;gap:18px}
+  .hero-badge{font-size:7px;padding:4px 10px;letter-spacing:.18em}
+  .hero-sub{font-size:11px}
+  .cards-grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:20px 18px}
+  .card-title,.card-text{font-size:12px}
+  .data-strip{flex-direction:column}
+  .data-cell{width:100%;border-right:none;border-bottom:1px solid rgba(0,212,255,.1)}
+  .data-cell:last-child{border-bottom:none}
+  footer{padding:16px 14px}
+  .footer-left{font-size:8px;letter-spacing:.1em}
+  .footer-btn{font-size:8px;padding:6px 10px}
+  .modal-box{width:96%}
+  .modal-header{padding:18px 18px 14px}
+  .modal-body{padding:16px 18px 20px;font-size:13px}
+}
+@media(max-width:360px){
+  .nav-btn{font-size:7px;padding:6px 7px}
+  .logo-title{font-size:13px}
+  .cards-grid{gap:10px}
+}
+</style>
+</head>
+<body>
+<div id="starfield"><canvas id="stars"></canvas></div>
+<div class="scan-sweep"></div>
+<div class="page-wrap">
+
+<header>
+  <div class="header-logo">
+    <img src="assets/logo.png" alt="HoloCourt Logo"/>
+    <div class="logo-text">
+      <span class="logo-title">HOLOCOURT</span>
+      <span class="logo-sub">Galactic Judicial Network // Sector 7-G</span>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn">Record Lookup</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn">View Active Cases</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn">View Case Archive</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn">Employment Opportunities</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn active">Info</button>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-badge">&#9670; Galactic Republic — Coruscant Judicial Branch &#9670;</div>
+    <h1 class="hero-title">Galactic <span>HoloCourt</span><br/>Justice Network</h1>
+    <p class="hero-sub">Interplanetary Tribunal Records &amp; Active Proceedings</p>
+    <div class="hero-line">
+      <div class="hero-line-bar"></div>
+      <div class="hero-line-dot"></div>
+      <div class="hero-line-bar"></div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-label">&#9679; Live Feed</div>
+    <div class="ticker-track">
+      <div class="ticker-inner">
+        <span>// Case #HCN-7741 — Mandalorian Arms Syndicate — HEARING IN PROGRESS</span>
+        <span>// Case #HCN-7698 — Corellian Spice Trafficking — VERDICT PENDING</span>
+        <span>// Case #HCN-7812 — Outer Rim Insurgency Acts — CLASSIFIED</span>
+        <span>// System Uplink: SECURE // Encryption: ACTIVE // Node: CORUSCANT-PRIME</span>
+        <span>// Case #HCN-7741 — Mandalorian Arms Syndicate — HEARING IN PROGRESS</span>
+        <span>// Case #HCN-7698 — Corellian Spice Trafficking — VERDICT PENDING</span>
+        <span>// Case #HCN-7812 — Outer Rim Insurgency Acts — CLASSIFIED</span>
+        <span>// System Uplink: SECURE // Encryption: ACTIVE // Node: CORUSCANT-PRIME</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 01 — Records</div>
+      <span class="card-icon">⬡</span>
+      <div class="card-title">Record Lookup</div>
+      <div class="card-text">Search the full galactic judicial index. Cross-reference defendants, case numbers, charges, and rulings across all sectors.</div>
+      <div class="card-stat"><span class="card-stat-val">4.2M+</span><span class="card-stat-label">Indexed Records</span></div>
+    </div>
+    <div class="card">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 02 — Active</div>
+      <span class="card-icon">◈</span>
+      <div class="card-title">Active Cases</div>
+      <div class="card-text">Monitor ongoing proceedings across all tribunal chambers. Live docket updates, hearing schedules, and real-time verdict broadcasts.</div>
+      <div class="card-stat"><span class="card-stat-val">312</span><span class="card-stat-label">Open Proceedings</span></div>
+    </div>
+    <div class="card">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 03 — Archive</div>
+      <span class="card-icon">◫</span>
+      <div class="card-title">Case Archive</div>
+      <div class="card-text">Access the complete repository of adjudicated matters. Includes sealed records (clearance required), acquittals, and full sentencing logs.</div>
+      <div class="card-stat"><span class="card-stat-val">98K</span><span class="card-stat-label">Archived Cases</span></div>
+    </div>
+    <div class="card">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 04 — Personnel</div>
+      <span class="card-icon">◉</span>
+      <div class="card-title">Employment</div>
+      <div class="card-text">Career opportunities within the Galactic Judicial Corps. Open postings for magistrates, clerks, enforcement liaisons, and judicial advocates.</div>
+      <div class="card-stat"><span class="card-stat-val">17</span><span class="card-stat-label">Open Positions</span></div>
+    </div>
+    <div class="card" onclick="openModal('changelog')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openModal('changelog')">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 05 — System</div>
+      <span class="card-icon">◌</span>
+      <div class="card-title">Changelog</div>
+      <div class="card-text">View version history, patch notes, and system update logs for the HoloCourt Network.</div>
+      <div class="card-stat"><span class="card-stat-val">v2.4.1</span><span class="card-stat-label">Latest Release</span></div>
+    </div>
+    <div class="card">
+      <div class="card-corner"></div><div class="card-corner-bl"></div>
+      <div class="card-number">// 06 — Security</div>
+      <span class="card-icon">◆</span>
+      <div class="card-title">Secure Access</div>
+      <div class="card-text">Restricted terminal login for authorized judicial officers, Senate liaisons, and cleared law enforcement. Dual-factor biometric required.</div>
+      <div class="card-stat"><span class="card-stat-val">ACTIVE</span><span class="card-stat-label">Security Status</span></div>
+    </div>
+  </div>
+
+  <div class="data-strip">
+    <div class="data-cell"><div class="data-cell-label">Current Version</div><div class="data-cell-val">v2.4.1</div></div>
+    <div class="data-cell"><div class="data-cell-label">Encryption</div><div class="data-cell-val">LEVEL IV</div></div>
+    <div class="data-cell"><div class="data-cell-label">Active Justices</div><div class="data-cell-val">9 / 12</div></div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-left">&copy; Galactic Republic Judicial Authority // Coruscant // All rights reserved under the Galactic Republic Code of Statutes</div>
+  <div class="footer-links">
+    <button class="footer-btn" onclick="openModal('privacy')">Privacy Policy</button>
+    <div class="footer-sep"></div>
+    <button class="footer-btn" onclick="openModal('data')">Data Collection Policy</button>
+    <div class="footer-sep"></div>
+    <button class="footer-btn" onclick="openModal('disclaimer')">Disclaimer</button>
+  </div>
+</footer>
+
+</div>
+
+<div class="modal-overlay" id="modal-privacy">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">&#9670; Privacy Policy</span>
+      <button class="modal-close" onclick="closeModal('privacy')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <h3>// Jurisdiction &amp; Applicability</h3>
+      <p>This Privacy Policy governs all interactions with the HoloCourt Galactic Judicial Network ("the Network") and applies to all sentient beings, legal entities, and droid units accessing these systems within all territories under Galactic Republic jurisdiction.</p>
+      <h3>// Identity &amp; Access Logging</h3>
+      <p>All access to the Network is logged under Galactic Statute 77-Alpha. Your identification credentials, species designation, home planet registry, and clearance tier are recorded upon each session initiation and retained for no fewer than 50 standard cycles.</p>
+      <h3>// Holo-Transmissions</h3>
+      <p>Any holo-communication transmitted through this Network may be monitored and recorded for judicial and security purposes. No expectation of private communication is guaranteed when accessing tribunal records.</p>
+      <h3>// Information Sharing</h3>
+      <p>Judicial records and access logs may be shared with the Galactic Senate Intelligence Committee, the Jedi Council (where applicable under Order 66 exemptions are not in effect), and authorized enforcement agencies of member planets. Records will not be sold to third-party commercial entities.</p>
+      <h3>// Data Retention</h3>
+      <p>Active case data is retained indefinitely. Archived case data is maintained in crystalline holographic storage for a minimum of 500 standard cycles. Personnel who wish to request record expungement must file a Petition of Erasure (Form JN-2187) with the Records Division.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-data">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">&#9670; Data Collection Policy</span>
+      <button class="modal-close" onclick="closeModal('data')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <h3>// What We Collect</h3>
+      <p>HoloCourt collects only the following personal identifiers: your <strong style="color:var(--txt)">Roblox username</strong> and your <strong style="color:var(--txt)">Discord username</strong>. These are collected solely for the purpose of identity verification within the HoloCourt portal and associated proceedings.</p>
+      <h3>// Voluntarily Submitted Information</h3>
+      <p>Any additional information you provide through forms, case submissions, employment applications, or other interactive features of this portal is collected voluntarily. You are not required to submit information beyond your Roblox and Discord usernames to access the Network. Any voluntary submissions are used exclusively to facilitate the judicial or administrative process for which they were provided.</p>
+      <h3>// What We Do Not Collect</h3>
+      <p>HoloCourt does not collect real names, physical addresses, payment information, government identification numbers, IP addresses, device fingerprints, or any other personally identifiable information beyond the usernames listed above and voluntary submissions. We do not use tracking cookies, advertising pixels, or third-party analytics.</p>
+      <h3>// Data Use</h3>
+      <p>Collected usernames and voluntarily submitted data are used solely for HoloCourt case management, identity resolution, and internal moderation. Your data is never sold, licensed, or shared with external commercial parties.</p>
+      <h3>// Data Retention &amp; Deletion</h3>
+      <p>Username records are retained for the duration of your association with HoloCourt. To request removal of your data, submit a deletion request through the portal's Info section. Requests are processed within 14 standard cycles. Voluntarily submitted case data tied to active proceedings may be retained until final adjudication.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-disclaimer">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">&#9670; Disclaimer</span>
+      <button class="modal-close" onclick="closeModal('disclaimer')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <h3>// Fan Project Notice</h3>
+      <p>HoloCourt is a <strong style="color:var(--txt)">fan-made project</strong> created by and for the <strong style="color:var(--txt)">CW:P (Clone Wars: Portable) community</strong>. It is not affiliated with, endorsed by, or connected to Lucasfilm Ltd., Disney, or any official Star Wars intellectual property in any capacity. All Star Wars names, imagery, and universe references are used purely for creative, non-commercial, community roleplay purposes.</p>
+      <h3>// Intellectual Property</h3>
+      <p>Star Wars and all associated names, characters, and elements are trademarks and copyrights of Lucasfilm Ltd. and/or Disney. HoloCourt makes no claim of ownership over any Star Wars intellectual property. No commercial benefit is derived from the use of these references.</p>
+      <h3>// Accuracy of Records</h3>
+      <p>HoloCourt strives for accuracy across all portal records. However, no warranties are made as to the completeness or infallibility of information displayed herein. All case records, rulings, and proceedings are fictional and exist solely within the context of the CW:P community.</p>
+      <h3>// No Legal Advice</h3>
+      <p>Nothing contained within HoloCourt constitutes real legal counsel of any kind. All judicial proceedings, rulings, and legal references within this portal are fictional and for community roleplay purposes only.</p>
+      <h3>// Limitation of Liability</h3>
+      <p>The creators and administrators of HoloCourt bear no liability for disputes, misunderstandings, or actions arising from content posted or accessed through this portal. Participation in HoloCourt proceedings is entirely voluntary.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-changelog">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">&#9670; Changelog</span>
+      <button class="modal-close" onclick="closeModal('changelog')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <h3>// v2.4.1 — Current Release</h3>
+      <p>Resolved an issue where sealed case records were visible to users below Clearance Level II. Improved ticker feed synchronization across all connected nodes. Minor UI polish to the data strip on mobile viewports.</p>
+      <h3>// v2.4.0</h3>
+      <p>Introduced the Employment Opportunities portal with live posting management. Added Case Archive search filters by sector, charge classification, and adjudication date. Footer legal modals added for compliance.</p>
+      <h3>// v2.3.2</h3>
+      <p>Hotfix: corrected docket numbering collision between Outer Rim and Core Worlds case registries. Fixed header logo rendering on high-DPI displays.</p>
+      <h3>// v2.3.0</h3>
+      <p>Full responsive layout overhaul — HoloCourt now scales across all display sizes from mobile to ultrawide. Navigation wraps gracefully on smaller viewports. Data strip adapts to available column count.</p>
+      <h3>// v2.2.0</h3>
+      <p>Active Cases module launched with live docket feed integration. Real-time verdict broadcast system enabled for open proceedings. Ticker feed added to homepage with rotating case status updates.</p>
+      <h3>// v2.1.0</h3>
+      <p>Record Lookup system expanded to include cross-sector indexing. Search now supports partial matches on defendant name, charge type, and case number. Index now covers 4.2M+ records.</p>
+      <h3>// v2.0.0 — Initial Public Release</h3>
+      <p>HoloCourt portal launched for the CW:P community. Core features: Record Lookup, Active Cases view, Case Archive, and Secure Access terminal. Star field background, holographic UI theming, and scan-line overlay introduced.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas=document.getElementById('stars');
+  const ctx=canvas.getContext('2d');
+  let stars=[];
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+  function init(){
+    stars=[];
+    for(let i=0;i<260;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.4+0.2,alpha:Math.random()*0.7+0.1,speed:Math.random()*0.015+0.003,phase:Math.random()*Math.PI*2});
+  }
+  function draw(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      const a=s.alpha*(0.6+0.4*Math.sin(t*s.speed+s.phase));
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,220,255,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();init()});
+  resize();init();requestAnimationFrame(draw);
+})();
+
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'))});
+</script>
+</body>
+</html>
